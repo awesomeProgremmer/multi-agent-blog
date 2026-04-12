@@ -1,0 +1,96 @@
+<div class="chat-container">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h2>Multi-Agent Blog Generator</h2>
+      <p>Type a topic — 5 agents collaborate to write your blog</p>
+    </div>
+    <button *ngIf="finalBlog" (click)="showBlog = !showBlog">
+      {{ showBlog ? '← Back to chat' : 'View Blog →' }}
+    </button>
+  </div>
+
+  <!-- Agent Pipeline Pills -->
+  <div class="pipeline">
+    <div *ngFor="let ag of agents" class="pill"
+      [style.border-color]="activeAgent === ag.id ? ag.color : '#e0e0e0'"
+      [style.background]="activeAgent === ag.id ? ag.color + '22' : 'transparent'"
+      [style.color]="activeAgent === ag.id ? ag.color : '#888'">
+      {{ ag.icon }} {{ ag.label }}
+    </div>
+  </div>
+
+  <!-- Chat Box -->
+  <div class="chat-box" *ngIf="!showBlog">
+
+    <!-- Empty State -->
+    <div *ngIf="messages.length === 0" class="empty-state">
+      <div>✍️</div>
+      <p>Type a topic below to generate a blog post</p>
+    </div>
+
+    <!-- Messages -->
+    <ng-container *ngFor="let msg of messages">
+
+      <!-- User Message -->
+      <div *ngIf="msg.role === 'user'" class="user-msg">
+        <div class="user-bubble">{{ msg.text }}</div>
+      </div>
+
+      <!-- Agent Message -->
+      <div *ngIf="msg.role === 'agent'" class="agent-msg">
+        <div class="avatar"
+          [style.background]="getAgent(msg.agent!).color + '22'"
+          [style.border]="'1px solid ' + getAgent(msg.agent!).color">
+          {{ getAgent(msg.agent!).icon }}
+        </div>
+        <div class="agent-body">
+          <span class="agent-label"
+            [style.color]="getAgent(msg.agent!).color">
+            {{ getAgent(msg.agent!).label }}
+          </span>
+          <div class="bubble">{{ msg.text }}</div>
+        </div>
+      </div>
+
+      <!-- System Message -->
+      <div *ngIf="msg.role === 'system'" class="system-msg">
+        {{ msg.text }}
+      </div>
+
+    </ng-container>
+
+    <!-- Typing Indicator -->
+    <div *ngIf="activeAgent" class="agent-msg">
+      <div class="avatar"
+        [style.background]="getAgent(activeAgent).color + '22'">
+        {{ getAgent(activeAgent).icon }}
+      </div>
+      <div class="bubble typing">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Blog View -->
+  <div class="blog-box" *ngIf="showBlog">
+    <pre>{{ finalBlog }}</pre>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <input
+      [(ngModel)]="topic"
+      (keydown.enter)="generate()"
+      placeholder="Enter a blog topic..."
+      [disabled]="loading"/>
+    <button (click)="generate()" [disabled]="loading">
+      {{ loading ? 'Generating...' : 'Generate ↗' }}
+    </button>
+  </div>
+
+</div>
